@@ -103,6 +103,7 @@ afterEvaluate {
                         developer {
                             id.set("zhaohuaxs")
                             name.set("zhaohuaxs")
+                            email.set("bjgj2014@outlook.com")
                         }
                     }
                     scm {

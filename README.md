@@ -293,3 +293,19 @@ api(libs.lambda7z)
 - **单线程解压**：native 侧一把全局锁，多线程并发只会排队。
 - `-javadoc.jar` 是占位空包：Central 只校验存在与签名，接入 Dokka 后替换。
 - **没有创建归档的能力**：`sevenzip-src` 的 `create` 没暴露，这一版只做读取。
+
+## 许可
+
+**本仓库自有代码是 MIT**（Java facade、JNI 桥、Rust 封装），文本见根目录 `LICENSE`。
+
+`upstream/sevenzip-src/vendor/7zsrc` 是 7-Zip 26.04 官方源码，授权是**混合**的：
+主体 LGPL-2.1+，`CPP/7zip/Compress/Rar*` 另带 unRAR 限制，少数文件是 BSD-2/BSD-3
+或 public domain，逐条见 `vendor/7zsrc/DOC/License.txt`。
+
+发布的 AAR 把这份引擎静态链进了 `liblambda7z.so`，所以**分发 AAR 时要按 LGPL-2.1+ 走**：
+四份许可文本随包进 `classes.jar` 的 `META-INF/`，源码就是本仓库。LGPL 要求的
+「可替换」由动态加载满足——用 `scripts/build-so.sh` 从本仓库重建同名 `.so` 即可替换，
+不需要重新链接任何应用。
+
+因此 GitHub 仓库页的侧栏会显示 MIT（读的是根目录 `LICENSE`），那描述的是自有代码；
+它不是「整个 AAR 可以按 MIT 用」的意思。对 AAR 的消费方，生效的是 LGPL + unRAR。
