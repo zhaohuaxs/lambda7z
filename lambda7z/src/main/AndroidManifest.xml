@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- namespace 与 minSdk 由 build.gradle.kts 提供；这里不需要任何节点。
+     不声明任何权限、provider 或 activity：这个库只做归档解析。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

@@ -1,0 +1,28 @@
+[package]
+name = "lambda7z-jni"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+# 产物名必须是 liblambda7z.so：Java 侧 System.loadLibrary("lambda7z") 按这个名字找。
+name = "lambda7z"
+# 只出 cdylib：Android 侧 System.loadLibrary("lambda7z") 加载的就是它。
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+# 引擎本体：vendored 在 upstream/ 下（324 个 7-Zip 单元由它的 build.rs 编）。
+# 不用 git 依赖，是为了让 liblambda7z.so 的源码和构建产物同在一个 clone 里。
+sevenzip-src = { path = "../../upstream/sevenzip-src" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# 这个 crate 刻意不在 lambda 的 Cargo workspace 里：它是发布专用产物，
+# 不该被 cargo test --workspace / bern build 拖进来编译。
+[workspace]

@@ -1,0 +1,18 @@
+# 构建产物与本机文件不进库
+build/
+.gradle/
+local.properties
+
+# demo 的取证截图
+demo/out/
+
+# .so 由 scripts/build-so.sh 生成，不提交（12 MB，且必须与源码同步重建）
+lambda7z/src/main/jniLibs/**/*.so
+
+# cargo 构建产物
+rust/lambda7z-jni/target/
+upstream/sevenzip-src/target/
+upstream/target/
+
+# Cargo.lock 反而要提交：liblambda7z.so 要能被同源重建，
+# 依赖版本浮动会让「可重建」这句话站不住。

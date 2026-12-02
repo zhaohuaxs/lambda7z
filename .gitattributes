@@ -1,0 +1,21 @@
+# 换行符必须锁死：这个仓库里有两类文件一旦被转成 CRLF 就会坏。
+#
+#   1. scripts/*.sh —— CRLF 的 shebang 会让 bash 报 `\r: command not found`
+#   2. upstream/sevenzip-src/vendor/*.txt —— build.rs 按行读这些清单去决定
+#      编译哪些 7-Zip 单元，行尾的 \r 会变成文件名的一部分，导致找不到源文件
+#
+# 所以统一 LF，只有 Windows 批处理保留 CRLF。
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制：不能让 git 做行尾转换或文本 diff
+*.so binary
+*.aar binary
+*.jar binary
+*.apk binary
+*.zip binary
+*.7z binary
+*.png binary

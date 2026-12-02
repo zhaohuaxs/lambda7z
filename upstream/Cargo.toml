@@ -1,0 +1,18 @@
+# upstream 是 vendored 的 7-Zip 引擎封装，原样取自 lambda 主仓库。
+#
+# 单独一个 workspace 是为了让 sevenzip-src/Cargo.toml 里的
+# `version.workspace` 等继承字段继续有效——那些字段不能脱离 workspace 根。
+#
+# vendor/7zsrc 下是 7-Zip 26.04 的官方源码（LGPL-2.1+，Rar* 另带 unRAR 限制），
+# 只在这里作为构建输入，Rust 封装部分是 MIT。
+
+[workspace]
+members = ["sevenzip-src"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+publish = false

@@ -1,0 +1,76 @@
+lambda7z -- third-party notices
+==============================
+
+This artifact contains the 7-Zip engine compiled into a single shared library
+(libjni/arm64-v8a/liblambda7z.so and libjni/x86_64/liblambda7z.so).
+
+
+1. lambda7z's own code
+----------------------
+The Java facade (io.github.zhaohuaxs.lambda7z.*), the JNI bridge and the Rust
+glue in this artifact are licensed under the MIT License:
+
+    https://github.com/zhaohuaxs/lambda7z/blob/main/LICENSE
+
+
+2. 7-Zip engine
+---------------
+Copyright (C) 1999-2026 Igor Pavlov.
+
+Source: https://github.com/zhaohuaxs/lambda7z
+        (see sevenzip-src/vendor/7zsrc)
+
+The license of the 7-Zip sources is a mixture, as documented in
+LICENSE-7zip.txt (copied verbatim from the upstream DOC/License.txt):
+
+  - CPP/7zip/Compress/Rar* files:
+        GNU LGPL, with the unRAR license restriction
+        -> see LICENSE-LGPL-2.1.txt and LICENSE-unRAR.txt
+
+  - CPP/7zip/Compress/LzfseDecoder.cpp:
+        BSD 3-clause
+
+  - C/ZstdDec.c:
+        BSD 3-clause
+
+  - C/Xxh64.c:
+        BSD 2-clause
+
+  - Some files are public domain, where stated in the source file.
+
+  - All other files:
+        GNU LGPL 2.1 or later
+        -> see LICENSE-LGPL-2.1.txt
+
+The full text of the GNU LGPL 2.1 is included as LICENSE-LGPL-2.1.txt, and the
+unRAR restriction as LICENSE-unRAR.txt.
+
+
+3. LGPL compliance: replacing the library
+-----------------------------------------
+The 7-Zip code is statically linked into liblambda7z.so. That shared library is
+the "work that uses the Library" boundary: it is loaded dynamically by the
+Android runtime, so it can be replaced without relinking the consuming
+application.
+
+To rebuild an equivalent liblambda7z.so:
+
+    git clone https://github.com/zhaohuaxs/lambda7z
+    cd lambda7z
+    ANDROID_NDK_HOME=<ndk> bash scripts/build-so.sh arm64-v8a x86_64
+
+The 7-Zip sources themselves are pinned by commit in
+rust/lambda7z-jni/Cargo.toml (see the `sevenzip-src` git dependency) and live
+in the same project that this library was extracted from. The pinned commit is
+part of the reproducible build recipe above.
+
+This produces liblambda7z.so for each ABI, built from the same sources that are
+published here. No additional restrictions are imposed on the 7-Zip code by
+this project.
+
+
+4. No warranty
+--------------
+The Library is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU LGPL 2.1 for details.
