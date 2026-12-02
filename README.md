@@ -136,10 +136,10 @@ export ANDROID_HOME=<android-sdk>
 ./scripts/build-so.sh arm64-v8a x86_64
 
 # 2. 出 AAR
-gradle :lambda7z:assembleRelease
+./gradlew :lambda7z:assembleRelease
 
 # 3. 落到本地 maven（消费方临时联调用）
-gradle :lambda7z:publishReleasePublicationToMavenLocal
+./gradlew :lambda7z:publishReleasePublicationToMavenLocal
 ```
 
 ## 发到 Maven Central
@@ -147,7 +147,7 @@ gradle :lambda7z:publishReleasePublicationToMavenLocal
 ```bash
 export SIGNING_KEY="$(cat private-key.asc)"   # ASCII armor 的私钥
 export SIGNING_PASSWORD=<passphrase>
-gradle :lambda7z:bundleForCentral
+./gradlew :lambda7z:bundleForCentral
 #    -> build/staging/  标准 maven 布局（io/github/zhaohuaxs/...）
 #    -> build/bundle/lambda7z-android-<version>.zip
 ```
