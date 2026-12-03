@@ -276,6 +276,7 @@ api(libs.lambda7z)
 | 会话语义 | ✅ `close()` 之后再调用抛 `IllegalStateException` |
 | 错误分类 | ✅ 不存在的归档 → `IO`；条目匹配失败 → `EntryNotFoundException` |
 | 坐标迁移 | ✅ 改为 `io.github.zhaohuaxs` 后重编，MIX 2S 上 70 项回归全过、零崩溃 |
+| 仓库拆分 | ✅ 从 lambda 主仓库抽出后，两处改动（path 依赖指向 `upstream/`、workspace 根）冷编译双 ABI 均通过 |
 | 合规文件 | ✅ AAR 的 `classes.jar` 内含 `META-INF/LICENSE-7zip.txt` / `LICENSE-LGPL-2.1.txt` / `LICENSE-unRAR.txt` / `THIRD-PARTY-NOTICES.txt` |
 
 尚未验证：GPG 签名与 Central 上传；x86_64 只验到能编、能进 AAR、对齐正确，没在模拟器上真跑。
