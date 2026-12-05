@@ -20,8 +20,14 @@ glue in this artifact are licensed under the MIT License:
 ---------------
 Copyright (C) 1999-2026 Igor Pavlov.
 
+Version: 7-Zip 26.06 (vendored in upstream/sevenzip-src/vendor/7zsrc).
+
+This release fixes CVE-2026-125742: a heap out-of-bounds write in the LZX
+decoder when a continuation CAB volume declares a smaller window. Versions
+26.04 and 26.05 are affected.
+
 Source: https://github.com/zhaohuaxs/lambda7z
-        (see sevenzip-src/vendor/7zsrc)
+        (see upstream/sevenzip-src/vendor/7zsrc)
 
 The license of the 7-Zip sources is a mixture, as documented in
 LICENSE-7zip.txt (copied verbatim from the upstream DOC/License.txt):
@@ -62,10 +68,9 @@ To rebuild an equivalent liblambda7z.so:
     cd lambda7z
     ANDROID_NDK_HOME=<ndk> bash scripts/build-so.sh arm64-v8a x86_64
 
-The 7-Zip sources themselves are pinned by commit in
-rust/lambda7z-jni/Cargo.toml (see the `sevenzip-src` git dependency) and live
-in the same project that this library was extracted from. The pinned commit is
-part of the reproducible build recipe above.
+The 7-Zip sources are vendored in `upstream/sevenzip-src/vendor/7zsrc`.
+`rust/lambda7z-jni/Cargo.toml` depends on the local `upstream/sevenzip-src`
+path, so the exact sources used to build this library ship in the repository.
 
 This produces liblambda7z.so for each ABI, built from the same sources that are
 published here. No additional restrictions are imposed on the 7-Zip code by

@@ -78,7 +78,7 @@ afterEvaluate {
                 pom {
                     name.set("lambda7z")
                     description.set(
-                        "7-Zip 26.04 archive reading for Android: list entries, " +
+                        "7-Zip 26.06 archive reading for Android: list entries, " +
                             "extract one entry, verify passwords. In-process, no 7z binary."
                     )
                     url.set("https://github.com/zhaohuaxs/lambda7z")

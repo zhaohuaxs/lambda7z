@@ -1,4 +1,4 @@
-//! Compile the vendored 7-Zip 26.04 sources.
+//! Compile the vendored 7-Zip 26.06 sources.
 //!
 //! Android links the merged objects into `libbern_app.so` and drives the
 //! console front-end through `bridge/lambda7z.cpp`. The objects are merged
@@ -90,7 +90,7 @@ fn main() {
         Ok("windows") => build_windows(),
         _ => {
             // Host builds on other platforms only report the engine label.
-            println!("cargo:rustc-env=LAMBDA_7Z_ENGINE=7-Zip 26.04 (host build)");
+            println!("cargo:rustc-env=LAMBDA_7Z_ENGINE=7-Zip 26.06 (host build)");
             println!("cargo:rustc-env=LAMBDA_7Z_EXE=7z");
         }
     }
@@ -147,7 +147,7 @@ fn build_android() {
     stage_notices();
     let bundle = selected_bundle();
     println!(
-        "cargo:rustc-env=LAMBDA_7Z_ENGINE=7-Zip 26.04 ({})",
+        "cargo:rustc-env=LAMBDA_7Z_ENGINE=7-Zip 26.06 ({})",
         bundle.exe
     );
     println!("cargo:rustc-env=LAMBDA_7Z_EXE={}", bundle.exe);
@@ -283,7 +283,7 @@ fn build_windows() {
     stage_notices();
     let bundle = selected_bundle();
     println!(
-        "cargo:rustc-env=LAMBDA_7Z_ENGINE=7-Zip 26.04 ({})",
+        "cargo:rustc-env=LAMBDA_7Z_ENGINE=7-Zip 26.06 ({})",
         bundle.exe
     );
     println!("cargo:rustc-env=LAMBDA_7Z_EXE={}", bundle.exe);

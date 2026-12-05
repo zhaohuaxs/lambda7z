@@ -7,7 +7,7 @@
 #
 # 结构：
 #   sevenzip-src/        Rust 封装（MIT）：list / stream_entry_raw / create
-#   sevenzip-src/vendor/7zsrc/   7-Zip 26.04 官方源码，编译时由 build.rs 引入
+#   sevenzip-src/vendor/7zsrc/   7-Zip 26.06 官方源码，编译时由 build.rs 引入
 #
 # 授权：
 #   - Rust 封装部分：MIT（见仓库根 LICENSE）

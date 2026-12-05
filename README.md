@@ -224,7 +224,8 @@ Cargo 能从 workspace 里解析到这个成员（已验证仓库里 1294 个 7z
 
 ### 与 `lambda` 的同步
 
-`upstream/sevenzip-src` 是按 commit 对齐复制过来的副本，不是 submodule。改引擎时：
+`upstream/sevenzip-src` 是按 commit 对齐复制过来的副本，不是 submodule。
+当前对齐 `lambda` 主仓库 commit `11b5e71`（7-Zip 26.06，2026-12-04）。改引擎时：
 
 1. 先在 `lambda` 主仓库改 `sevenzip-src` 并跑通它的测试；
 2. 把 `sevenzip-src/`（排除 `target/`）覆盖到 `upstream/sevenzip-src/`；
@@ -233,11 +234,11 @@ Cargo 能从 workspace 里解析到这个成员（已验证仓库里 1294 个 7z
 
 反过来，本仓库不直接改 `upstream/`——那样两边会各自演化，下次同步就冲突。
 
-### 迁移遗留
+### 迁移状态
 
-`lambda` 主仓库里 `sevenzip-src/src/lib.rs`、`build.rs` 的三处修复（原始字节提取、
-`Attributes = D` 目录识别、`raw_name`）目前**还没提交推送**，远端没有。这三处是
-本库能正确读老编码归档的前提，需要回补到主仓库，否则应用侧的归档表仍带原来的 bug。
+`lambda` 主仓库已在 commit `11b5e71` 合并 `sevenzip-src/src/lib.rs`、`build.rs`
+的三处修复（原始字节提取、`Attributes = D` 目录识别、`raw_name`），并把引擎升级到
+7-Zip 26.06。本仓库的 `upstream/sevenzip-src` 已按该 commit 同步。
 
 ## 消费方怎么接
 
@@ -299,7 +300,7 @@ api(libs.lambda7z)
 
 **本仓库自有代码是 MIT**（Java facade、JNI 桥、Rust 封装），文本见根目录 `LICENSE`。
 
-`upstream/sevenzip-src/vendor/7zsrc` 是 7-Zip 26.04 官方源码，授权是**混合**的：
+`upstream/sevenzip-src/vendor/7zsrc` 是 7-Zip 26.06 官方源码，授权是**混合**的：
 主体 LGPL-2.1+，`CPP/7zip/Compress/Rar*` 另带 unRAR 限制，少数文件是 BSD-2/BSD-3
 或 public domain，逐条见 `vendor/7zsrc/DOC/License.txt`。
 

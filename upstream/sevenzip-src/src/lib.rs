@@ -1,4 +1,4 @@
-//! In-process 7-Zip 26.04 backend for Lambda (Windows + Android).
+//! In-process 7-Zip 26.06 backend for Lambda (Windows + Android).
 //!
 //! Both platforms link the vendored 7zr front-end into the app binary
 //! (Windows: `lambda.exe`; Android: `libbern_app.so`) and drive it through
@@ -102,7 +102,7 @@ pub struct Report {
 }
 
 pub fn engine_name() -> &'static str {
-    option_env!("LAMBDA_7Z_ENGINE").unwrap_or("7-Zip 26.04 (variant unknown)")
+    option_env!("LAMBDA_7Z_ENGINE").unwrap_or("7-Zip 26.06 (variant unknown)")
 }
 
 /// One entry of `7zz l -slt`, the machine-readable listing that the archive

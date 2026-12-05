@@ -3,7 +3,7 @@
 # 单独一个 workspace 是为了让 sevenzip-src/Cargo.toml 里的
 # `version.workspace` 等继承字段继续有效——那些字段不能脱离 workspace 根。
 #
-# vendor/7zsrc 下是 7-Zip 26.04 的官方源码（LGPL-2.1+，Rar* 另带 unRAR 限制），
+# vendor/7zsrc 下是 7-Zip 26.06 的官方源码（LGPL-2.1+，Rar* 另带 unRAR 限制），
 # 只在这里作为构建输入，Rust 封装部分是 MIT。
 
 [workspace]

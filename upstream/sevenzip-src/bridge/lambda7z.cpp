@@ -1,4 +1,4 @@
-// Bridge between Lambda's Rust engine and the vendored 7-Zip 26.04 sources.
+// Bridge between Lambda's Rust engine and the vendored 7-Zip 26.06 sources.
 //
 // Bern loads the application's Rust crates into one binary and gives no way to
 // add a second native library, so the 7zz command line front-end
