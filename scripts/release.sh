@@ -3,15 +3,85 @@
 #
 # 前置：
 #   1. 本机已有 GPG 密钥，且公钥已上传到 keyserver
-#   2. ANDROID_HOME 已设
+#   2. 能找到 Android SDK
 #
-# 用法：bash scripts/release.sh
+# 用法：
+#   bash scripts/release.sh                  # 自动找 SDK
+#   bash scripts/release.sh D:/path/to/sdk   # 显式指定
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 fail() { echo "错误：$*" >&2; exit 1; }
 
-[ -n "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] || fail "先设 ANDROID_HOME"
+# SDK 路径统一成 Windows 正斜杠形式（D:/...）。反斜杠在传给 Java 时容易被当成
+# 转义；MSYS 的 /d/... 形式 Java 又不认。cygpath -m 两种输入都能归一。
+norm_path() {
+    if command -v cygpath >/dev/null 2>&1; then
+        cygpath -m "$1" 2>/dev/null || printf '%s' "$1"
+    else
+        printf '%s' "$1" | sed 's|\\|/|g'
+    fi
+}
+
+# 一个目录要能当 SDK 用，至少要有 platforms/ 或 ndk/，光判断存在不够——
+# ANDROID_SDK_HOME 在 Android Studio 那儿指的是「SDK 的父目录」，经常被误设。
+looks_like_sdk() {
+    [ -d "$1" ] && { [ -d "$1/platforms" ] || [ -d "$1/ndk" ] || [ -d "$1/build-tools" ]; }
+}
+
+detect_sdk() {
+    local cand label
+    # 1) 命令行参数
+    if [ "${1:-}" != "" ]; then
+        printf '%s\n' "$(norm_path "$1")"
+        return 0
+    fi
+
+    # 2) 环境变量。注意 ANDROID_SDK_HOME 语义不同，放在最后且只当目录结构对得上才用。
+    for label in ANDROID_HOME ANDROID_SDK_ROOT ANDROID_SDK; do
+        eval "cand=\${$label:-}"
+        [ -n "$cand" ] || continue
+        cand="$(norm_path "$cand")"
+        if looks_like_sdk "$cand"; then
+            echo "SDK 来自 $label = $cand" >&2
+            printf '%s\n' "$cand"
+            return 0
+        fi
+        echo "SDK 候选 $label=$cand 不是有效的 SDK 目录（缺 platforms/ 或 ndk/）" >&2
+    done
+
+    # 3) local.properties（Gradle 用的就是它，Java properties 里的反斜杠要还原）
+    if [ -f local.properties ]; then
+        cand="$(sed -n 's/^sdk\.dir=//p' local.properties | head -1 | sed 's/\\\\/\\/g; s/\\:/:/g; s|\\|/|g')"
+        if [ -n "$cand" ] && looks_like_sdk "$cand"; then
+            echo "SDK 来自 local.properties = $cand" >&2
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    fi
+
+    # 4) 常见安装位置
+    for cand in "${LOCALAPPDATA:-}/Android/Sdk" "$HOME/Android/Sdk"; do
+        if looks_like_sdk "$cand"; then
+            echo "SDK 来自默认位置 = $cand" >&2
+            printf '%s\n' "$cand"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
+SDK="$(detect_sdk "${1:-}")" || fail "找不到 Android SDK。任选一种：
+    bash scripts/release.sh D:/Devs/android_sdk        # 直接给路径
+    export ANDROID_HOME=D:/Devs/android_sdk            # 或者在本终端 export 后再跑
+
+注意：在系统属性里改完环境变量后，已经开着的终端不会自动刷新，要重开一个。
+查当前终端看到的值：echo \"\$ANDROID_HOME\""
+
+export ANDROID_HOME="$SDK"
+export ANDROID_SDK_ROOT="$SDK"
+echo "ANDROID_HOME=$ANDROID_HOME"
 
 KEY_ID="$(gpg --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^sec:/{print $5; exit}')"
 [ -n "$KEY_ID" ] || fail "本机没有 GPG 密钥。先生成：
