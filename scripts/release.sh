@@ -83,7 +83,8 @@ export ANDROID_HOME="$SDK"
 export ANDROID_SDK_ROOT="$SDK"
 echo "ANDROID_HOME=$ANDROID_HOME"
 
-KEY_ID="$(gpg --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^sec:/{print $5; exit}')"
+# 多把私钥时默认取第一把；用 SIGNING_KEY_ID=<keyid> 可显式指定。
+KEY_ID="${SIGNING_KEY_ID:-$(gpg --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^sec:/{print $5; exit}')}"
 [ -n "$KEY_ID" ] || fail "本机没有 GPG 密钥。先生成：
     gpg --full-generate-key          # RSA and RSA，4096，有效期 2y
     gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
@@ -91,21 +92,43 @@ KEY_ID="$(gpg --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^sec:/{pr
 公钥必须上传，否则 Portal 校验时拉不到，签名会一致失败。"
 
 echo "签名密钥：$KEY_ID"
-echo "确认公钥已在 keyserver 上："
-echo "    gpg --keyserver keyserver.ubuntu.com --send-keys $KEY_ID"
+
+# 公钥必须能被 keyserver 拉到，否则 Portal 校验阶段会以「找不到公钥」拒包，
+# 而那条报错不会提示是哪一步漏了。所以先在本地查一次，省一个来回。
+if command -v curl >/dev/null 2>&1; then
+    if curl -fsS --max-time 20 \
+        "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x${KEY_ID}" 2>/dev/null \
+        | grep -q 'BEGIN PGP PUBLIC KEY BLOCK'; then
+        echo "公钥已在 keyserver.ubuntu.com 上 ✓"
+    else
+        fail "keyserver.ubuntu.com 上查不到 $KEY_ID 的公钥，先上传再重跑：
+    gpg --keyserver keyserver.ubuntu.com --send-keys $KEY_ID
+
+（刚上传的话等一会儿，keyserver 之间有同步延迟）"
+    fi
+else
+    echo "提示：本机没有 curl，跳过公钥可拉取性检查。确认已经上传过："
+    echo "    gpg --keyserver keyserver.ubuntu.com --send-keys $KEY_ID"
+fi
 echo
 
 read -r -s -p "GPG passphrase（密钥无密码就直接回车）: " PASS
 echo
 
 TMP="$(mktemp)"
-trap 'rm -f "$TMP"' EXIT
+ERR="$(mktemp)"
+trap 'rm -f "$TMP" "$ERR"' EXIT
 chmod 600 "$TMP"
 
 # --batch + loopback：不弹 pinentry，passphrase 走管道，适合脚本。
-gpg --batch --pinentry-mode loopback --passphrase "$PASS" \
-    --armor --export-secret-keys "$KEY_ID" > "$TMP" 2>/dev/null \
-    || fail "导出私钥失败（passphrase 不对？）"
+if ! gpg --batch --pinentry-mode loopback --passphrase "$PASS" \
+    --armor --export-secret-keys "$KEY_ID" > "$TMP" 2>"$ERR"; then
+    if grep -q 'Bad passphrase' "$ERR"; then
+        fail "导出私钥失败：passphrase 不对。"
+    fi
+    fail "导出私钥失败：$(head -3 "$ERR" | tr '\n' ' ')"
+fi
+[ -s "$TMP" ] || fail "导出的私钥为空，检查密钥 $KEY_ID 是否还有效"
 
 export SIGNING_KEY="$(cat "$TMP")"
 export SIGNING_PASSWORD="$PASS"
