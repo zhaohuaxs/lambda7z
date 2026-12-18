@@ -13,6 +13,20 @@ cd "$(dirname "$0")/.."
 
 fail() { echo "错误：$*" >&2; exit 1; }
 
+# 在 PowerShell / cmd 里直接敲 `bash`，Windows 会解析到 C:\Windows\System32\bash.exe
+# （WSL 的 Linux bash）。它读不到 Windows 的 ~/.gnupg 和 Android SDK，但报出来的
+# 却是「没有 GPG 密钥 / 找不到 SDK」，很误导。Git Bash 下 uname -s 是 MINGW*/MSYS*。
+case "$(uname -s 2>/dev/null || echo unknown)" in
+    MINGW*|MSYS*|CYGWIN*) ;;
+    *)
+        fail "当前 bash 不是 Git Bash（uname -s = $(uname -s 2>/dev/null || echo unknown)）。
+用 WSL / Linux 的 bash 跑时，Windows 的 GPG 密钥（%USERPROFILE%\\.gnupg）和 SDK 都读不到。
+
+请改用 Git Bash：开始菜单搜索 Git Bash，cd 到仓库后执行同一条命令；
+在 PowerShell / cmd 里则要显式指定 Git 自带的 bash：
+    & \"<Git 安装目录>/bin/bash.exe\" ./scripts/release.sh \"D:/Devs/android_sdk\"" ;;
+esac
+
 # SDK 路径统一成 Windows 正斜杠形式（D:/...）。反斜杠在传给 Java 时容易被当成
 # 转义；MSYS 的 /d/... 形式 Java 又不认。cygpath -m 两种输入都能归一。
 norm_path() {
@@ -85,11 +99,21 @@ echo "ANDROID_HOME=$ANDROID_HOME"
 
 # 多把私钥时默认取第一把；用 SIGNING_KEY_ID=<keyid> 可显式指定。
 KEY_ID="${SIGNING_KEY_ID:-$(gpg --list-secret-keys --with-colons 2>/dev/null | awk -F: '/^sec:/{print $5; exit}')}"
-[ -n "$KEY_ID" ] || fail "本机没有 GPG 密钥。先生成：
+if [ -z "$KEY_ID" ]; then
+    # 失败时把「用的哪个 gpg、看的哪个目录」打出来，免得只看到一句「没有密钥」。
+    {
+        echo "诊断：gpg=$(command -v gpg || echo 未找到)"
+        command -v gpg >/dev/null 2>&1 && echo "      $(gpg --version 2>/dev/null | head -1)"
+        if [ -d "$HOME/.gnupg" ]; then d="存在"; else d="不存在"; fi
+        echo "      HOME=$HOME  GNUPGHOME=${GNUPGHOME:-未设置}  ~/.gnupg=$d"
+    } >&2
+    fail "本机没有 GPG 密钥。先生成：
     gpg --full-generate-key          # RSA and RSA，4096，有效期 2y
     gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
 
-公钥必须上传，否则 Portal 校验时拉不到，签名会一致失败。"
+公钥必须上传，否则 Portal 校验时拉不到，签名会一致失败。
+（若密钥其实存在，先对照上面诊断行：gpg 和 HOME 是不是你以为的那套）"
+fi
 
 echo "签名密钥：$KEY_ID"
 
